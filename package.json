@@ -1,0 +1,14 @@
+{
+  "name": "yianso-pages",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev public --kv KV",
+    "deploy": "wrangler pages deploy public",
+    "kv:create": "wrangler kv namespace create KV",
+    "kv:create-preview": "wrangler kv namespace create KV --preview"
+  },
+  "devDependencies": {
+    "wrangler": "^3.80.0"
+  }
+}

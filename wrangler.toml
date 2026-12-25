@@ -1,0 +1,13 @@
+# Cloudflare Pages 项目配置
+name = "yianso-pages"
+pages_build_output_dir = "public"
+compatibility_date = "2024-10-01"
+
+# KV 命名空间绑定（本地开发与 wrangler 部署时使用）
+# id / preview_id 替换为你自己的 KV 命名空间 ID：
+#   npx wrangler kv namespace create KV
+#   npx wrangler kv namespace create KV --preview
+[[kv_namespaces]]
+binding = "KV"
+id = "替换为生产环境KV命名空间ID"
+preview_id = "替换为预览环境KV命名空间ID"

@@ -6,7 +6,7 @@ import { connect } from "cloudflare:sockets";
 // [Windows] Press "Win + R", input cmd and run:  Powershell -NoExit -Command "[guid]::NewGuid()"
 let userID = "406766f5-fe05-4e3e-bf94-343bfa2357b3";
 
-const proxyIPs = ["pyip.ygkkk.dpdns.org"];
+let proxyIPs = ["pyip.ygkkk.dpdns.org"];
 const cn_hostnames = [''];
 let CDNIP = '\u0077\u0077\u0077\u002e\u0076\u0069\u0073\u0061\u002e\u0063\u006f\u006d\u002e\u0073\u0067'
 // http_ip
@@ -53,14 +53,37 @@ if (!isValidUUID(userID)) {
 export default {
   /**
    * @param {any} request
-   * @param {{uuid: string, proxyip: string, cdnip: string, ip1: string, ip2: string, ip3: string, ip4: string, ip5: string, ip6: string, ip7: string, ip8: string, ip9: string, ip10: string, ip11: string, ip12: string, ip13: string, pt1: string, pt2: string, pt3: string, pt4: string, pt5: string, pt6: string, pt7: string, pt8: string, pt9: string, pt10: string, pt11: string, pt12: string, pt13: string}} env
+   * @param {{KV?: KVNamespace, uuid?: string, proxyip?: string, cdnip?: string, [key: string]: any}} env
    * @param {any} ctx
    * @returns {Promise<Response>}
    */
   async fetch(request, env, ctx) {
     try {
-      const { proxyip } = env;
-      userID = env.uuid || userID;
+      // 配置加载优先级：环境变量 > KV（绑定名 KV，配置存于 key "config" 的 JSON）> 代码默认值
+      let kvConfig = {};
+      if (env.KV) {
+        try {
+          const stored = await env.KV.get("config", "json");
+          if (stored && typeof stored === "object") kvConfig = stored;
+        } catch (e) {
+          console.log("读取 KV 配置失败:", e.toString());
+        }
+      }
+      const cfg = { ...kvConfig, ...Object.fromEntries(Object.entries(env).filter(([k, v]) => k !== "KV" && typeof v === "string" && v !== "")) };
+      const { proxyip } = cfg;
+      userID = cfg.uuid || userID;
+      if (!isValidUUID(userID)) {
+        throw new Error("uuid is not valid");
+      }
+      // proxyIPs 列表支持 KV/环境变量配置：KV 中为数组或逗号分隔字符串，环境变量 proxyips 为逗号分隔字符串
+      if (cfg.proxyips) {
+        const list = Array.isArray(cfg.proxyips) ? cfg.proxyips : String(cfg.proxyips).split(",");
+        const cleaned = list.map((s) => String(s).trim()).filter(Boolean);
+        if (cleaned.length) proxyIPs = cleaned;
+      }
+      // 每次请求从列表中随机选取，保证 KV 更新即时生效
+      proxyIP = proxyIPs[Math.floor(Math.random() * proxyIPs.length)];
+      proxyPort = proxyIP.match(/:(\d+)$/) ? proxyIP.match(/:(\d+)$/)[1] : "443";
 			if (proxyip) {
 				if (proxyip.includes(']:')) {
 					let lastColonIndex = proxyip.lastIndexOf(':');
@@ -87,33 +110,33 @@ export default {
 			}
 			console.log('ProxyIP:', proxyIP);
 			console.log('ProxyPort:', proxyPort);
-      CDNIP = env.cdnip || CDNIP;
-	  IP1 = env.ip1 || IP1;
-	  IP2 = env.ip2 || IP2;
-	  IP3 = env.ip3 || IP3;
-	  IP4 = env.ip4 || IP4;
-	  IP5 = env.ip5 || IP5;
-	  IP6 = env.ip6 || IP6;
-	  IP7 = env.ip7 || IP7;
-	  IP8 = env.ip8 || IP8;
-	  IP9 = env.ip9 || IP9;
-	  IP10 = env.ip10 || IP10;
-	  IP11 = env.ip11 || IP11;
-	  IP12 = env.ip12 || IP12;
-	  IP13 = env.ip13 || IP13;
-	  PT1 = env.pt1 || PT1;
-	  PT2 = env.pt2 || PT2;
-	  PT3 = env.pt3 || PT3;
-	  PT4 = env.pt4 || PT4;
-	  PT5 = env.pt5 || PT5;
-	  PT6 = env.pt6 || PT6;
-	  PT7 = env.pt7 || PT7;
-	  PT8 = env.pt8 || PT8;
-	  PT9 = env.pt9 || PT9;
-	  PT10 = env.pt10 || PT10;
-	  PT11 = env.pt11 || PT11;
-	  PT12 = env.pt12 || PT12;
-	  PT13 = env.pt13 || PT13;
+      CDNIP = cfg.cdnip || CDNIP;
+	  IP1 = cfg.ip1 || IP1;
+	  IP2 = cfg.ip2 || IP2;
+	  IP3 = cfg.ip3 || IP3;
+	  IP4 = cfg.ip4 || IP4;
+	  IP5 = cfg.ip5 || IP5;
+	  IP6 = cfg.ip6 || IP6;
+	  IP7 = cfg.ip7 || IP7;
+	  IP8 = cfg.ip8 || IP8;
+	  IP9 = cfg.ip9 || IP9;
+	  IP10 = cfg.ip10 || IP10;
+	  IP11 = cfg.ip11 || IP11;
+	  IP12 = cfg.ip12 || IP12;
+	  IP13 = cfg.ip13 || IP13;
+	  PT1 = cfg.pt1 || PT1;
+	  PT2 = cfg.pt2 || PT2;
+	  PT3 = cfg.pt3 || PT3;
+	  PT4 = cfg.pt4 || PT4;
+	  PT5 = cfg.pt5 || PT5;
+	  PT6 = cfg.pt6 || PT6;
+	  PT7 = cfg.pt7 || PT7;
+	  PT8 = cfg.pt8 || PT8;
+	  PT9 = cfg.pt9 || PT9;
+	  PT10 = cfg.pt10 || PT10;
+	  PT11 = cfg.pt11 || PT11;
+	  PT12 = cfg.pt12 || PT12;
+	  PT13 = cfg.pt13 || PT13;
       const upgradeHeader = request.headers.get("Upgrade");
       const url = new URL(request.url);
       if (!upgradeHeader || upgradeHeader !== "websocket") {
@@ -182,6 +205,52 @@ export default {
 				}
 			});
 		}
+          case `/${userID}/config`: {
+            // KV 配置管理：GET 读取当前 KV 配置；POST/PUT 提交 JSON 保存；DELETE 清空
+            if (!env.KV) {
+              return new Response(JSON.stringify({ error: "未绑定 KV，请在 Pages 设置中绑定命名空间，绑定名为 KV" }), {
+                status: 400,
+                headers: { "Content-Type": "application/json;charset=utf-8" },
+              });
+            }
+            if (request.method === "GET") {
+              const stored = (await env.KV.get("config", "json")) || {};
+              return new Response(JSON.stringify(stored, null, 2), {
+                status: 200,
+                headers: { "Content-Type": "application/json;charset=utf-8" },
+              });
+            }
+            if (request.method === "POST" || request.method === "PUT") {
+              let body;
+              try {
+                body = await request.json();
+              } catch {
+                return new Response(JSON.stringify({ error: "请求体必须是合法 JSON" }), {
+                  status: 400,
+                  headers: { "Content-Type": "application/json;charset=utf-8" },
+                });
+              }
+              if (body.uuid && !isValidUUID(body.uuid)) {
+                return new Response(JSON.stringify({ error: "uuid 不合法" }), {
+                  status: 400,
+                  headers: { "Content-Type": "application/json;charset=utf-8" },
+                });
+              }
+              await env.KV.put("config", JSON.stringify(body));
+              return new Response(JSON.stringify({ ok: true, config: body }, null, 2), {
+                status: 200,
+                headers: { "Content-Type": "application/json;charset=utf-8" },
+              });
+            }
+            if (request.method === "DELETE") {
+              await env.KV.delete("config");
+              return new Response(JSON.stringify({ ok: true }), {
+                status: 200,
+                headers: { "Content-Type": "application/json;charset=utf-8" },
+              });
+            }
+            return new Response("Method not allowed", { status: 405 });
+          }
           default:
             // return new Response('Not found', { status: 404 });
             // For any other path, reverse proxy to 'ramdom website' and return the original response, caching it in the process
