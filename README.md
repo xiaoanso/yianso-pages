@@ -20,12 +20,21 @@ wrangler.toml  # Pages 配置 + KV 绑定
 
 ### 方式二：Wrangler CLI
 ```bash
-npm install
-npm run kv:create           # 创建生产 KV，把返回的 id 填入 wrangler.toml
-npm run kv:create-preview   # 创建预览 KV，把 id 填入 preview_id
-npm run dev                 # 本地开发
-npm run deploy              # 部署
+pnpm install
+pnpm run kv:create           # 创建生产 KV，把返回的 id 填入 wrangler.toml
+pnpm run kv:create-preview   # 创建预览 KV，把 id 填入 preview_id
+pnpm run dev                 # 本地开发
+pnpm run deploy              # 部署
 ```
+
+### 方式三：一键部署脚本（推荐）
+```bash
+./deploy.sh                  # 部署生产分支 main
+./deploy.sh dev              # 部署预览分支
+PROJECT=my-app ./deploy.sh   # 自定义项目名
+```
+脚本自动完成：依赖安装 → 登录检查（首次自动拉起浏览器授权）→ KV 占位符校验 → 项目不存在时自动创建 → 部署。
+前置要求：pnpm、curl，且 wrangler.toml 中已填入真实 KV 命名空间 ID。
 
 ## 配置优先级
 

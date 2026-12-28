@@ -1,5 +1,5 @@
 # Cloudflare Pages 项目配置
-name = "yianso-pages"
+name = "yianso-app"
 pages_build_output_dir = "public"
 compatibility_date = "2024-10-01"
 
@@ -9,5 +9,5 @@ compatibility_date = "2024-10-01"
 #   npx wrangler kv namespace create KV --preview
 [[kv_namespaces]]
 binding = "KV"
-id = "替换为生产环境KV命名空间ID"
-preview_id = "替换为预览环境KV命名空间ID"
+id = "a3c1f06f129d40bb8b4c9fa39274999b"
+preview_id = "d97737dcc5d642daa07f9b59ce6cabdd"
